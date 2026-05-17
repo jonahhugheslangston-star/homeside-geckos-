@@ -1,0 +1,368 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Gecko Shop API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: geckos
+    description: Gecko listing operations
+  - name: inquiries
+    description: Buyer inquiry operations
+  - name: stats
+    description: Shop statistics
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /geckos:
+    get:
+      operationId: listGeckos
+      tags: [geckos]
+      summary: List all gecko listings
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [available, sold, reserved]
+        - name: species
+          in: query
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+      responses:
+        "200":
+          description: List of geckos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Gecko"
+    post:
+      operationId: createGecko
+      tags: [geckos]
+      summary: Create a gecko listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeckoInput"
+      responses:
+        "201":
+          description: Gecko created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Gecko"
+
+  /geckos/featured:
+    get:
+      operationId: listFeaturedGeckos
+      tags: [geckos]
+      summary: List featured geckos for homepage
+      responses:
+        "200":
+          description: Featured geckos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Gecko"
+
+  /geckos/{id}:
+    get:
+      operationId: getGecko
+      tags: [geckos]
+      summary: Get a gecko by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Gecko found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Gecko"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateGecko
+      tags: [geckos]
+      summary: Update a gecko listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeckoUpdate"
+      responses:
+        "200":
+          description: Gecko updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Gecko"
+    delete:
+      operationId: deleteGecko
+      tags: [geckos]
+      summary: Delete a gecko listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /geckos/{id}/status:
+    patch:
+      operationId: updateGeckoStatus
+      tags: [geckos]
+      summary: Update gecko availability status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeckoStatusUpdate"
+      responses:
+        "200":
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Gecko"
+
+  /inquiries:
+    get:
+      operationId: listInquiries
+      tags: [inquiries]
+      summary: List all buyer inquiries
+      responses:
+        "200":
+          description: List of inquiries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Inquiry"
+    post:
+      operationId: createInquiry
+      tags: [inquiries]
+      summary: Submit a buyer inquiry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InquiryInput"
+      responses:
+        "201":
+          description: Inquiry submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Inquiry"
+
+  /stats:
+    get:
+      operationId: getShopStats
+      tags: [stats]
+      summary: Get shop statistics
+      responses:
+        "200":
+          description: Shop statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopStats"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Gecko:
+      type: object
+      required: [id, name, species, price, status, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        species:
+          type: string
+        age:
+          type: ["string", "null"]
+        sex:
+          type: ["string", "null"]
+          enum: [male, female, unknown, null]
+        price:
+          type: number
+        description:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [available, sold, reserved]
+        featured:
+          type: boolean
+        createdAt:
+          type: string
+
+    GeckoInput:
+      type: object
+      required: [name, species, price]
+      properties:
+        name:
+          type: string
+        species:
+          type: string
+        age:
+          type: string
+        sex:
+          type: string
+          enum: [male, female, unknown]
+        price:
+          type: number
+        description:
+          type: string
+        imageUrl:
+          type: string
+        status:
+          type: string
+          enum: [available, sold, reserved]
+        featured:
+          type: boolean
+
+    GeckoUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        species:
+          type: string
+        age:
+          type: string
+        sex:
+          type: string
+          enum: [male, female, unknown]
+        price:
+          type: number
+        description:
+          type: string
+        imageUrl:
+          type: string
+        status:
+          type: string
+          enum: [available, sold, reserved]
+        featured:
+          type: boolean
+
+    GeckoStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [available, sold, reserved]
+
+    Inquiry:
+      type: object
+      required: [id, geckoId, buyerName, buyerEmail, message, createdAt]
+      properties:
+        id:
+          type: integer
+        geckoId:
+          type: integer
+        geckoName:
+          type: ["string", "null"]
+        buyerName:
+          type: string
+        buyerEmail:
+          type: string
+        message:
+          type: string
+        createdAt:
+          type: string
+
+    InquiryInput:
+      type: object
+      required: [geckoId, buyerName, buyerEmail, message]
+      properties:
+        geckoId:
+          type: integer
+        buyerName:
+          type: string
+        buyerEmail:
+          type: string
+        message:
+          type: string
+
+    ShopStats:
+      type: object
+      required: [totalListings, available, sold, reserved, totalInquiries, recentInquiries]
+      properties:
+        totalListings:
+          type: integer
+        available:
+          type: integer
+        sold:
+          type: integer
+        reserved:
+          type: integer
+        totalInquiries:
+          type: integer
+        recentInquiries:
+          type: integer

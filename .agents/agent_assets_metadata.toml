@@ -1,0 +1,25 @@
+uploads = []
+
+[[generated]]
+id = "6xOVM180kwyr2MsFod6ti"
+uri = "file://artifacts/gecko-shop/public/hero-gecko.png"
+type = "image"
+title = "golden hour house gecko terrarium"
+
+[[generated]]
+id = "3FwZ84p0Y8do1rXUfmPvo"
+uri = "file://artifacts/gecko-shop/public/placeholder-gecko.png"
+type = "image"
+title = "cute house gecko looking up"
+
+[[generated]]
+id = "iV26nIeMTMJNVu7RiqaF4"
+uri = "file://attached_assets/generated_images/a_brooks_house_gecko_573b.png"
+type = "image"
+title = "generated_image"
+
+[[outputs]]
+id = "d6QSAbJk75kHx-i_g6xoR"
+uri = "file://homeside-geckos.tar.gz"
+type = "unspecified"
+title = "Homeside Geckos — Full Source Code"
